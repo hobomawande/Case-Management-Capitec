@@ -1,5 +1,6 @@
 package za.co.capitec.Case_management.repository;
 
+import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import za.co.capitec.Case_management.appointment.Appointment;
 import za.co.capitec.Case_management.appointment.AppointmentStatus;
@@ -7,7 +8,6 @@ import za.co.capitec.Case_management.appointment.AppointmentStatus;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.UUID;
 
 public interface AppointmentRepository
         extends JpaRepository<Appointment, UUID> {
