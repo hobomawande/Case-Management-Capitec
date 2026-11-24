@@ -1,6 +1,7 @@
 package za.co.capitec.Case_management.service;
 
-import lombok.RequiredArgsConstructor;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import za.co.capitec.Case_management.appointment.Appointment;
@@ -25,7 +26,7 @@ import za.co.capitec.Case_management.cases.*;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PUBLIC, force = true)
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
