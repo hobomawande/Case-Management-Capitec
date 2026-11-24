@@ -1,7 +1,5 @@
 package za.co.capitec.Case_management.service;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import za.co.capitec.Case_management.appointment.Appointment;
@@ -18,15 +16,10 @@ import za.co.capitec.Case_management.repository.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.UUID;
 
-import za.co.capitec.Case_management.customer.*;
-import za.co.capitec.Case_management.branch.*;
-import za.co.capitec.Case_management.cases.*;
-import java.util.List;
-
 @Service
-@NoArgsConstructor(access = AccessLevel.PUBLIC, force = true)
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
@@ -34,6 +27,14 @@ public class AppointmentService {
     private final BranchRepository branchRepository;
     private final CaseRepository caseRepository;
     private final CaseHistoryRepository historyRepository;
+
+    public AppointmentService(AppointmentRepository appointmentRepository, CustomerRepository customerRepository, BranchRepository branchRepository, CaseRepository caseRepository, CaseHistoryRepository historyRepository) {
+        this.appointmentRepository = appointmentRepository;
+        this.customerRepository = customerRepository;
+        this.branchRepository = branchRepository;
+        this.caseRepository = caseRepository;
+        this.historyRepository = historyRepository;
+    }
 
     @Transactional
     public AppointmentResponse bookAppointment(
