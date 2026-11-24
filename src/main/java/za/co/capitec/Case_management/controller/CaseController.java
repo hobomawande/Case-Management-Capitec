@@ -1,5 +1,18 @@
 package za.co.capitec.Case_management.controller;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import za.co.capitec.Case_management.cases.CaseRecord;
+import za.co.capitec.Case_management.dto.request.CaseStatusRequest;
+import za.co.capitec.Case_management.repository.CaseRepository;
+import za.co.capitec.Case_management.service.CaseManagementService;
+import java.util.UUID;
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/cases")
 @RequiredArgsConstructor

@@ -4,12 +4,19 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import za.co.capitec.Case_management.appointment.Appointment;
+import za.co.capitec.Case_management.appointment.AppointmentStatus;
+import za.co.capitec.Case_management.branch.Branch;
+import za.co.capitec.Case_management.cases.CaseHistory;
+import za.co.capitec.Case_management.cases.CasePriority;
+import za.co.capitec.Case_management.cases.CaseRecord;
+import za.co.capitec.Case_management.cases.CaseStatus;
 import za.co.capitec.Case_management.customer.Customer;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
-import za.co.capitec.Case_management.repository.AppointmentRepository;
-import za.co.capitec.Case_management.repository.BranchRepository;
-import za.co.capitec.Case_management.repository.CaseRepository;
-import za.co.capitec.Case_management.repository.CustomerRepository;
+import za.co.capitec.Case_management.repository.*;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -24,13 +31,10 @@ public class AppointmentService {
     @Transactional
     public Appointment bookAppointment(AppointmentRequest request) {
 
-        Customer customer = customerRepository.findById(
-                request.customerId()
-        ).orElseThrow(() ->
+        Customer customer = customerRepository.findById( request.customerId()).orElseThrow(() ->
                 new RuntimeException("Customer not found"));
 
-        Branch branch = branchRepository.findById(
-                request.branchId()
+        Branch branch = branchRepository.findById( request.branchId()
         ).orElseThrow(() ->
                 new RuntimeException("Branch not found"));
 

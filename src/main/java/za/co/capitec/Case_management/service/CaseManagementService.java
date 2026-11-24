@@ -3,6 +3,12 @@ package za.co.capitec.Case_management.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import za.co.capitec.Case_management.cases.CaseHistory;
+import za.co.capitec.Case_management.cases.CaseRecord;
+import za.co.capitec.Case_management.cases.CaseStatus;
+import za.co.capitec.Case_management.repository.CaseHistoryRepository;
+import za.co.capitec.Case_management.repository.CaseRepository;
+import za.co.capitec.Case_management.repository.StaffRepository;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

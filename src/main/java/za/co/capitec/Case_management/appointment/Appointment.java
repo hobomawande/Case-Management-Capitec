@@ -1,17 +1,17 @@
 package za.co.capitec.Case_management.appointment;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.UuidGenerator;
 import za.co.capitec.Case_management.customer.Customer;
 import za.co.capitec.Case_management.branch.Branch;
 
 import jakarta.persistence.*;
-        import lombok.Getter;
-import lombok.Setter;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.UUID;
 
 @Entity

@@ -2,14 +2,17 @@ package za.co.capitec.Case_management.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.hibernate.validator.constraints.UUID;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import za.co.capitec.Case_management.appointment.Appointment;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
 import za.co.capitec.Case_management.repository.AppointmentRepository;
 import za.co.capitec.Case_management.service.AppointmentService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/appointments")
@@ -40,8 +43,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/customer/{customerId}")
-    public List<Appointment> getCustomerAppointments(
-            @PathVariable UUID customerId) {
+    public List<Appointment> getCustomerAppointments( @PathVariable UUID customerId) {
         return repository.findByCustomerId(customerId);
     }
 
