@@ -14,18 +14,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.UUID;
 
+
 @Entity
-@Table(
-        name = "appointments",
-        uniqueConstraints = @UniqueConstraint(
-                name = "unique_branch_slot",
-                columnNames = {
-                        "branch_id",
-                        "appointment_date",
-                        "start_time"
-                }
-        )
-)
+@Table(name = "appointments")
 @Getter
 @Setter
 @NoArgsConstructor
