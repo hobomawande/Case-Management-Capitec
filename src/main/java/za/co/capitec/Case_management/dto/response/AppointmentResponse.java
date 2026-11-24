@@ -26,6 +26,5 @@ public record AppointmentResponse(
         AppointmentStatus status,
         String caseNumber,
         String customerEmail,
-        String customerPhone,
-        String notes
+        String customerPhone
 ) {}
