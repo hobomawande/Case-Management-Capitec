@@ -25,7 +25,7 @@ public interface CaseRepository
     List<CaseRecord> findByStatus(CaseStatus status);
 
     List<CaseRecord> findByAssignedToId(UUID staffId);
-
+    Optional<CaseRecord> findByAppointmentId(UUID appointmentId);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM CaseRecord c WHERE c.id = :id")
     Optional<CaseRecord> findByIdForUpdate(

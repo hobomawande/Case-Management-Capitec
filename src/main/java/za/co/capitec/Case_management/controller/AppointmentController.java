@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import za.co.capitec.Case_management.appointment.Appointment;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
+import za.co.capitec.Case_management.dto.response.AppointmentResponse;
 import za.co.capitec.Case_management.repository.AppointmentRepository;
 import za.co.capitec.Case_management.service.AppointmentService;
 
@@ -23,10 +24,10 @@ public class AppointmentController {
     private final AppointmentRepository repository;
 
     @PostMapping
-    public ResponseEntity<Appointment> book(
+    public ResponseEntity<AppointmentResponse> book(
             @Valid @RequestBody AppointmentRequest request) {
 
-        Appointment result =
+        AppointmentResponse result =
                 appointmentService.bookAppointment(request);
 
         return ResponseEntity.status(HttpStatus.CREATED)

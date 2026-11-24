@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import za.co.capitec.Case_management.cases.CaseRecord;
 import za.co.capitec.Case_management.dto.request.CaseStatusRequest;
+import za.co.capitec.Case_management.dto.response.CaseResponse;
 import za.co.capitec.Case_management.repository.CaseRepository;
 import za.co.capitec.Case_management.service.CaseManagementService;
 import java.util.UUID;
@@ -52,7 +53,7 @@ public class CaseController {
     }
 
     @PatchMapping("/{id}/status")
-    public CaseRecord updateStatus(
+    public CaseResponse updateStatus(
             @PathVariable UUID id,
             @RequestBody CaseStatusRequest request,
             @AuthenticationPrincipal Jwt jwt) {
