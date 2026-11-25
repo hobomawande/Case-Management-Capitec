@@ -50,4 +50,14 @@ public class CustomerService {
                         new IllegalArgumentException(
                                 "Customer not found"));
     }
+
+    @Transactional(readOnly = true)
+    public Customer findByEmail(String email) {
+        return repository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+    }
+
+
 }
