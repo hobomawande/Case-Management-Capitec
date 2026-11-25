@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UuidGenerator;
+import za.co.capitec.Case_management.staff.StaffRole;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -35,6 +36,7 @@ public class Customer {
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
 
     @PrePersist
     protected void onCreate() {
