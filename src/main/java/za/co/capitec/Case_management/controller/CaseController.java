@@ -19,7 +19,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api/cases")
+@RequestMapping("/api/v1/cases")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:4200")
 public class CaseController {

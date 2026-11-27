@@ -80,24 +80,23 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/v1/auth/login").permitAll()
 
-                        .requestMatchers("/api/admin/**")
+                        .requestMatchers("/api/v1/admin/**")
                         .hasRole("ADMIN")
 
-                        .requestMatchers("/api/cases/**")
+                        .requestMatchers("/api/v1/cases/**")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF")
 
-                        .requestMatchers("/api/appointments/**")
+                        .requestMatchers("/api/v1/appointments/**")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF")
 
-                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/v1/staff/**").authenticated()
 
-                        .requestMatchers("/api/staff/**")
+                        .requestMatchers("/api/v1/admin/**")
                         .hasRole("ADMIN")
 
-                        .requestMatchers("/api/admin/**")
-                        .hasRole("ADMIN")
+                        .requestMatchers("/api/v1/branches/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 ->

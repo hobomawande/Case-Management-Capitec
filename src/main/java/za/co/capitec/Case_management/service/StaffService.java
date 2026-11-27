@@ -9,6 +9,8 @@ import za.co.capitec.Case_management.repository.StaffRepository;
 import za.co.capitec.Case_management.staff.StaffRole;
 import za.co.capitec.Case_management.staff.StaffUser;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,6 +48,7 @@ public class StaffService {
         );
         staff.setRole(request.role());
         staff.setEnabled(true);
+        staff.setCreatedAt(LocalDateTime.now());
 
         StaffUser saved = staffRepository.save(staff);
 

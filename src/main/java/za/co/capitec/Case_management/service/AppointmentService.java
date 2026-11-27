@@ -9,10 +9,10 @@ import za.co.capitec.Case_management.cases.CaseHistory;
 import za.co.capitec.Case_management.cases.CasePriority;
 import za.co.capitec.Case_management.cases.CaseRecord;
 import za.co.capitec.Case_management.cases.CaseStatus;
-import za.co.capitec.Case_management.customer.Customer;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
 import za.co.capitec.Case_management.dto.response.AppointmentResponse;
 import za.co.capitec.Case_management.repository.*;
+import za.co.capitec.Case_management.staff.StaffUser;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,12 +23,12 @@ import java.util.UUID;
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
-    private final CustomerRepository customerRepository;
+    private final StaffRepository customerRepository;
     private final BranchRepository branchRepository;
     private final CaseRepository caseRepository;
     private final CaseHistoryRepository historyRepository;
 
-    public AppointmentService(AppointmentRepository appointmentRepository, CustomerRepository customerRepository, BranchRepository branchRepository, CaseRepository caseRepository, CaseHistoryRepository historyRepository) {
+    public AppointmentService(AppointmentRepository appointmentRepository, StaffRepository customerRepository, BranchRepository branchRepository, CaseRepository caseRepository, CaseHistoryRepository historyRepository) {
         this.appointmentRepository = appointmentRepository;
         this.customerRepository = customerRepository;
         this.branchRepository = branchRepository;
@@ -40,7 +40,7 @@ public class AppointmentService {
     public AppointmentResponse bookAppointment(
             AppointmentRequest request) {
 
-        Customer customer = customerRepository
+        StaffUser customer = customerRepository
                 .findById(request.customerId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
@@ -75,19 +75,16 @@ public class AppointmentService {
             throw new IllegalStateException(
                     "Appointment slot is already booked");
         }
-
         Appointment appointment = new Appointment();
-
         appointment.setCustomer(customer);
         appointment.setBranch(branch);
         appointment.setAppointmentDate(
                 request.appointmentDate());
         appointment.setStartTime(request.startTime());
         appointment.setReason(request.reason());
-        appointment.setDescription(request.description());
         appointment.setStatus(AppointmentStatus.BOOKED);
 
-        appointment.setBookingReference(
+        appointment.setAppointmentReference(
                 "APT-" + UUID.randomUUID()
                         .toString().substring(0, 8).toUpperCase()
         );
@@ -105,9 +102,7 @@ public class AppointmentService {
         caseRecord.setCustomer(customer);
         caseRecord.setAppointment(appointment);
         caseRecord.setDescription(
-                request.description() != null
-                        ? request.description()
-                        : request.reason()
+                request.reason()
         );
         caseRecord.setPriority(CasePriority.MEDIUM);
         caseRecord.setStatus(CaseStatus.OPEN);
@@ -122,7 +117,7 @@ public class AppointmentService {
         history.setNewStatus(CaseStatus.OPEN);
         history.setNotes(
                 "Automatically created from appointment "
-                        + appointment.getBookingReference()
+                        + appointment.getAppointmentReference()
         );
 
         historyRepository.save(history);
@@ -249,20 +244,15 @@ public class AppointmentService {
 
         return new AppointmentResponse(
                 a.getId(),
-                a.getBookingReference(),
-                a.getCustomer().getId(),
                 a.getCustomer().getId(),
                 a.getCustomer().getFullName(),
                 a.getBranch().getId(),
                 a.getBranch().getBranchName(),
                 a.getAppointmentDate(),
                 a.getStartTime(),
-                a.getDescription(),
-                a.getDescription(),
+                a.getReason(),
                 a.getStatus(),
-                c.getCaseNumber(),
-                c.getDescription(),
-                c.getResolution()
+                a.getAppointmentReference()
         );
     }
 }

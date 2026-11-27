@@ -12,19 +12,15 @@ import java.time.LocalTime;
 import java.util.UUID;
 
 public record AppointmentResponse(
-        UUID serviceId,
-        String bookingReference,
+        UUID id,
         UUID customerId,
-        UUID slotId,
         String customerName,
         UUID branchId,
         String branchName,
         LocalDate appointmentDate,
         LocalTime startTime,
         String reason,
-        String description,
         AppointmentStatus status,
-        String caseNumber,
-        String customerEmail,
-        String customerPhone
-) {}
+        String appointmentReference,
+        String province
+){}

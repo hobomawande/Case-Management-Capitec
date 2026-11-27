@@ -16,21 +16,8 @@ public record AppointmentRequest(
         @NotNull
         UUID branchId,
 
-        @NotNull
-        UUID serviceId,
-
-        @NotNull
-        UUID slotId,
-
         @NotBlank
-        String customerName,
-
-        @NotBlank
-        @Email
-        String customerEmail,
-
-        @NotBlank
-        String customerPhone,
+        String province,
 
         @NotNull
         @FutureOrPresent
@@ -40,10 +27,7 @@ public record AppointmentRequest(
         LocalTime startTime,
 
         @NotBlank
-        String reason,
-
-        @NotBlank
         @Size(max = 1000)
-        String description
+        String reason
 
 ) {}

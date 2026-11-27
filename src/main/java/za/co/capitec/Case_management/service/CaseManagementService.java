@@ -7,7 +7,6 @@ import za.co.capitec.Case_management.cases.CaseHistory;
 import za.co.capitec.Case_management.cases.CaseNote;
 import za.co.capitec.Case_management.cases.CaseRecord;
 import za.co.capitec.Case_management.cases.CaseStatus;
-import za.co.capitec.Case_management.customer.Customer;
 import za.co.capitec.Case_management.dto.request.CreateCaseRequest;
 import za.co.capitec.Case_management.dto.response.CaseHistoryResponse;
 import za.co.capitec.Case_management.dto.response.CaseResponse;
@@ -25,15 +24,14 @@ import java.util.UUID;
 public class CaseManagementService {
 
     private final CaseRepository caseRepository;
-    private final CustomerRepository customerRepository;
-    private final StaffRepository staffRepository;
+    private final StaffRepository customerRepository;
     private final CaseHistoryRepository historyRepository;
     private final CaseNoteRepository noteRepository;
 
     @Transactional
     public CaseResponse createCase(CreateCaseRequest request) {
 
-        Customer customer = customerRepository
+        StaffUser customer = customerRepository
                 .findById(request.customerId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
@@ -245,7 +243,7 @@ public class CaseManagementService {
 
     private StaffUser getAssignableStaff(UUID staffId) {
 
-        StaffUser staff = staffRepository.findById(staffId)
+        StaffUser staff = customerRepository.findById(staffId)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Staff member not found"));

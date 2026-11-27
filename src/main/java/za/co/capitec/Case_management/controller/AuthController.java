@@ -10,8 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import za.co.capitec.Case_management.service.AuthService;
 
 @RestController
-@RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:8081")
+@RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private final AuthService authService;
@@ -22,7 +21,6 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login( @Valid @RequestBody LoginRequest request) {
-        int xs = 3;
         return ResponseEntity.ok(
                 authService.login(request)
         );

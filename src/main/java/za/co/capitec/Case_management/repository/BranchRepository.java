@@ -4,12 +4,19 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import za.co.capitec.Case_management.branch.Branch;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface BranchRepository
         extends JpaRepository<Branch, UUID> {
 
-    List<Branch> findByIsActiveTrue();
+    Optional<Branch> findByBranchCode(String branchCode);
 
-    boolean existsByBranchName(String branchName);
+    boolean existsByBranchCode(String branchCode);
+
+    List<Branch> findByIsActive(boolean isActive);
+
+    List<Branch> findByCityIgnoreCase(String city);
+
+    List<Branch> findByProvinceIgnoreCase(String province);
 }
