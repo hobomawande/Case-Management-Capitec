@@ -25,9 +25,8 @@ public class StaffController {
         this.staffService = staffService;
     }
 
-    // Register a staff member
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<StaffResponse> createStaff(
             @Valid @RequestBody RegisterStaffRequest request) {
 
@@ -35,17 +34,15 @@ public class StaffController {
                 .body(staffService.createStaff(request));
     }
 
-    // Get all staff
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<List<StaffResponse>> getAllStaff() {
 
         return ResponseEntity.ok(staffService.getAllStaff());
     }
 
-    // Get staff by ID
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<StaffResponse> getStaffById(
             @PathVariable UUID id) {
 
@@ -54,9 +51,8 @@ public class StaffController {
         );
     }
 
-    // Update staff role
-    @PatchMapping("/{id}/role")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/role/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<StaffResponse> updateRole(
             @PathVariable UUID id,
             @RequestParam StaffRole role) {
@@ -66,9 +62,8 @@ public class StaffController {
         );
     }
 
-    // Enable or disable staff
-    @PatchMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/status/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<StaffResponse> updateStatus(
             @PathVariable UUID id,
             @RequestParam boolean enabled) {
