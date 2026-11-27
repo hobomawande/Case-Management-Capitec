@@ -29,7 +29,7 @@ CREATE TABLE appointments (
                               branch_id UUID NOT NULL REFERENCES branches(id),
                               appointment_date DATE NOT NULL,
                               start_time TIME NOT NULL,
-                              reason VARCHAR(100) NOT NULL,
+                              service_name VARCHAR(100) NOT NULL,
                               status VARCHAR(30) NOT NULL DEFAULT 'BOOKED',
                               province VARCHAR(50) NOT NULL,
                               created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

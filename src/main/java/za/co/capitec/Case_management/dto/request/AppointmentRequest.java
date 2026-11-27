@@ -1,6 +1,7 @@
 package za.co.capitec.Case_management.dto.request;
 
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.*;
 
 import java.util.UUID;
@@ -10,24 +11,22 @@ import java.time.LocalTime;
 
 public record AppointmentRequest(
 
-        @NotNull
+        @JsonProperty("customerId")
         UUID customerId,
 
-        @NotNull
+        @JsonProperty("branchId")
         UUID branchId,
 
-        @NotBlank
+        @JsonProperty("province")
         String province,
 
-        @NotNull
-        @FutureOrPresent
+        @JsonProperty("appointmentDate")
         LocalDate appointmentDate,
 
-        @NotNull
+        @JsonProperty("startTime")
         LocalTime startTime,
 
-        @NotBlank
-        @Size(max = 1000)
-        String reason
+        @JsonProperty("serviceName")
+        String serviceName
 
 ) {}
