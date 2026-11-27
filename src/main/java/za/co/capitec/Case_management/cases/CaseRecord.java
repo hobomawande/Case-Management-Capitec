@@ -1,6 +1,4 @@
 package za.co.capitec.Case_management.cases;
-
-import za.co.capitec.Case_management.customer.Customer;
 import za.co.capitec.Case_management.appointment.Appointment;
 import za.co.capitec.Case_management.staff.StaffUser;
 
@@ -29,7 +27,7 @@ public class CaseRecord {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
+    private StaffUser customer;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "appointment_id", unique = true)

@@ -17,4 +17,5 @@ public interface StaffRepository
     List<StaffUser> findByRoleAndEnabledTrue(
             StaffRole role
     );
+    boolean existsByEmailIgnoreCase(String email);
 }

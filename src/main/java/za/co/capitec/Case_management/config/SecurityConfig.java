@@ -2,6 +2,7 @@ package za.co.capitec.Case_management.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -20,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
+@EnableMethodSecurity
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -78,20 +80,25 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/v1/auth/login").permitAll()
 
-                        .requestMatchers("/api/admin/**")
+                        .requestMatchers("/api/v1/admin/**")
                         .hasRole("ADMIN")
 
-                        .requestMatchers("/api/cases/**")
+                        .requestMatchers("/api/v1/cases/**")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF")
 
-                        .requestMatchers("/api/appointments/**")
+                        .requestMatchers("/api/v1/appointments/**")
                         .hasAnyRole("ADMIN", "MANAGER", "STAFF")
 
+                        .requestMatchers("/api/v1/staff/**").authenticated()
+
+                        .requestMatchers("/api/v1/admin/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers("/api/v1/branches/**").authenticated()
                         .anyRequest().authenticated()
                 )
-
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt ->
                                 jwt.jwtAuthenticationConverter(jwtConverter)

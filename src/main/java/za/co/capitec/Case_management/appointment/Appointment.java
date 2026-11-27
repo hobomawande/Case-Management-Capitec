@@ -4,10 +4,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
-import za.co.capitec.Case_management.customer.Customer;
 import za.co.capitec.Case_management.branch.Branch;
 
 import jakarta.persistence.*;
+import za.co.capitec.Case_management.staff.StaffUser;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,12 +26,12 @@ public class Appointment {
     @UuidGenerator
     private UUID id;
 
-    @Column(nullable = false, unique = true)
-    private String bookingReference;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "customer_id", nullable = false)
-    private Customer customer;
+    private StaffUser customer;
+
+    @Column(nullable = false)
+    private String appointmentReference;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "branch_id", nullable = false)
@@ -46,12 +46,12 @@ public class Appointment {
     @Column(nullable = false)
     private String reason;
 
-    @Column(columnDefinition = "TEXT")
-    private String description;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AppointmentStatus status = AppointmentStatus.BOOKED;
+
+    @Column(nullable = false)
+    private String province;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
