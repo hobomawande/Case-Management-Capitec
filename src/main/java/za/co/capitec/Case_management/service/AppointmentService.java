@@ -2,6 +2,8 @@ package za.co.capitec.Case_management.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import za.co.capitec.Case_management.appointment.Appointment;
 import za.co.capitec.Case_management.appointment.AppointmentStatus;
 import za.co.capitec.Case_management.branch.Branch;
@@ -10,6 +12,7 @@ import za.co.capitec.Case_management.cases.CasePriority;
 import za.co.capitec.Case_management.cases.CaseRecord;
 import za.co.capitec.Case_management.cases.CaseStatus;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
+import za.co.capitec.Case_management.dto.request.UpdateAppointmentRequest;
 import za.co.capitec.Case_management.dto.response.AppointmentResponse;
 import za.co.capitec.Case_management.repository.*;
 import za.co.capitec.Case_management.staff.StaffUser;
@@ -27,13 +30,22 @@ public class AppointmentService {
     private final BranchRepository branchRepository;
     private final CaseRepository caseRepository;
     private final CaseHistoryRepository historyRepository;
+    private final EmailService emailService;
 
-    public AppointmentService(AppointmentRepository appointmentRepository, StaffRepository customerRepository, BranchRepository branchRepository, CaseRepository caseRepository, CaseHistoryRepository historyRepository) {
+    public AppointmentService(
+            AppointmentRepository appointmentRepository,
+            StaffRepository customerRepository,
+            BranchRepository branchRepository,
+            CaseRepository caseRepository,
+            CaseHistoryRepository historyRepository,
+            EmailService emailService) {
+
         this.appointmentRepository = appointmentRepository;
         this.customerRepository = customerRepository;
         this.branchRepository = branchRepository;
         this.caseRepository = caseRepository;
         this.historyRepository = historyRepository;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -81,9 +93,9 @@ public class AppointmentService {
         appointment.setAppointmentDate(
                 request.appointmentDate());
         appointment.setStartTime(request.startTime());
-        appointment.setReason(request.reason());
+        appointment.setServiceName(request.serviceName());
         appointment.setStatus(AppointmentStatus.BOOKED);
-
+       appointment.setProvince(request.province());
         appointment.setAppointmentReference(
                 "APT-" + UUID.randomUUID()
                         .toString().substring(0, 8).toUpperCase()
@@ -102,7 +114,7 @@ public class AppointmentService {
         caseRecord.setCustomer(customer);
         caseRecord.setAppointment(appointment);
         caseRecord.setDescription(
-                request.reason()
+                request.serviceName()
         );
         caseRecord.setPriority(CasePriority.MEDIUM);
         caseRecord.setStatus(CaseStatus.OPEN);
@@ -121,6 +133,14 @@ public class AppointmentService {
         );
 
         historyRepository.save(history);
+        String appointmentReference = appointment.getAppointmentReference();
+        sendEmailAfterCommit(() ->
+                emailService.sendBookingReceived(
+                        customer.getEmail(),
+                        customer.getFullName(),
+                        appointmentReference
+                )
+        );
 
         return mapToResponse(appointment, caseRecord);
     }
@@ -167,34 +187,6 @@ public class AppointmentService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
-    public List<Appointment> getAvailableAppointments(
-            UUID branchId,
-            LocalDate date) {
-
-        if (date.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException(
-                    "Cannot check availability for past dates");
-        }
-
-        Branch branch = branchRepository.findById(branchId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Branch not found"));
-
-        if (!branch.isActive()) {
-            throw new IllegalArgumentException(
-                    "Branch is inactive");
-        }
-
-        return appointmentRepository
-                .findByBranchIdAndAppointmentDate(branchId, date)
-                .stream()
-                .filter(a ->
-                        a.getStatus() != AppointmentStatus.CANCELLED)
-                .toList();
-    }
-
     @Transactional
     public void cancelAppointment(UUID id) {
 
@@ -222,6 +214,144 @@ public class AppointmentService {
                 AppointmentStatus.CANCELLED);
 
         appointmentRepository.save(appointment);
+
+        StaffUser customer = customerRepository
+                .findById(appointment.getCustomer().getId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+        sendEmailAfterCommit(() ->
+                emailService.sendAppointmentCancelled(
+                        customer.getEmail(),
+                        customer.getFullName(),
+                        appointment.getAppointmentReference()
+                )
+        );
+
+    }
+
+    @Transactional
+    public void confirmAppointment(UUID id) {
+
+        Appointment appointment = appointmentRepository
+                .findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Appointment not found"));
+
+        if (appointment.getStatus() ==
+                AppointmentStatus.CONFIRMED) {
+            throw new IllegalStateException(
+                    "Appointment already confirmed");
+        }
+
+        if (appointment.getStatus() ==
+                AppointmentStatus.COMPLETED ||
+                appointment.getStatus() ==
+                        AppointmentStatus.NO_SHOW) {
+            throw new IllegalStateException(
+                    "Completed appointments cannot be updated");
+        }
+
+        appointment.setStatus(
+                AppointmentStatus.CONFIRMED);
+
+        appointmentRepository.save(appointment);
+
+        StaffUser customer = customerRepository
+                .findById(appointment.getCustomer().getId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+        sendEmailAfterCommit(() ->
+                emailService.sendAppointmentConfirmed(
+                        customer.getEmail(),
+                        customer.getFullName(),
+                        appointment.getAppointmentReference()
+                )
+        );
+
+    }
+
+
+    @Transactional
+    public void rescheduleAppointment(UUID id, UpdateAppointmentRequest request) {
+
+        Appointment appointment = appointmentRepository
+                .findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Appointment not found"));
+
+        if (appointment.getStatus() ==
+                AppointmentStatus.CONFIRMED || appointment.getStatus() ==
+                AppointmentStatus.CANCELLED || appointment.getStatus() ==
+                AppointmentStatus.NO_SHOW) {
+            throw new IllegalStateException(
+                    "Appointment cannot be rescheduled");
+        }
+       appointment.setServiceName(request.getServiceName());
+        appointment.setStartTime(request.getStartTime());
+        appointment.setAppointmentDate(request.getAppointmentDate());
+        appointmentRepository.save(appointment);
+
+        StaffUser customer = customerRepository
+                .findById(appointment.getCustomer().getId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+        sendEmailAfterCommit(() ->
+                emailService.rescheduleAppointmentConfirmed(
+                        customer.getEmail(),
+                        customer.getFullName(),
+                        appointment.getAppointmentReference()
+                )
+        );
+
+    }
+
+
+    @Transactional
+    public void completeAppointment(UUID id) {
+
+        Appointment appointment = appointmentRepository
+                .findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Appointment not found"));
+
+        if (appointment.getStatus() ==
+                AppointmentStatus.COMPLETED) {
+            throw new IllegalStateException(
+                    "Appointment already completed");
+        }
+
+        if (appointment.getStatus() ==
+                AppointmentStatus.COMPLETED ||
+                appointment.getStatus() ==
+                        AppointmentStatus.NO_SHOW) {
+            throw new IllegalStateException(
+                    "Completed appointments cannot be updated");
+        }
+
+        appointment.setStatus(
+                AppointmentStatus.CONFIRMED);
+
+        appointmentRepository.save(appointment);
+
+        StaffUser customer = customerRepository
+                .findById(appointment.getCustomer().getId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+        sendEmailAfterCommit(() ->
+                emailService.sendAppointmentCompleted(
+                        customer.getEmail(),
+                        customer.getFullName(),
+                        appointment.getAppointmentReference()
+                )
+        );
+
     }
 
     private void validateAppointmentTime(
@@ -250,10 +380,29 @@ public class AppointmentService {
                 a.getBranch().getBranchName(),
                 a.getAppointmentDate(),
                 a.getStartTime(),
-                a.getReason(),
+                a.getServiceName(),
                 a.getStatus(),
-                a.getAppointmentReference()
+                a.getAppointmentReference(),
+                a.getProvince()
         );
+    }
+
+    public void sendEmailAfterCommit(Runnable emailAction) {
+
+        TransactionSynchronizationManager
+                .registerSynchronization(new TransactionSynchronization() {
+
+                    @Override
+                    public void afterCommit() {
+                        try {
+                            emailAction.run();
+                        } catch (Exception e) {
+                            System.err.println(
+                                    "Appointment email failed: " + e.getMessage()
+                            );
+                        }
+                    }
+                });
     }
 }
 

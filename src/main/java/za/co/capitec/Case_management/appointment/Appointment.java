@@ -44,7 +44,7 @@ public class Appointment {
     private LocalTime startTime;
 
     @Column(nullable = false)
-    private String reason;
+    private String serviceName;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

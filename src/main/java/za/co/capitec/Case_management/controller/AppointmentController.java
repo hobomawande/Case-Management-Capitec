@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
+import za.co.capitec.Case_management.dto.request.UpdateAppointmentRequest;
 import za.co.capitec.Case_management.dto.response.AppointmentResponse;
 import za.co.capitec.Case_management.dto.response.AvailableSlotResponse;
 import za.co.capitec.Case_management.service.AppointmentService;
@@ -21,7 +22,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/appointments")
-@CrossOrigin(origins = "http://localhost:4200")
 public class AppointmentController {
 
     @Autowired
@@ -56,6 +56,24 @@ public class AppointmentController {
         );
     }
 
+    @GetMapping("/my-appointments/{customerId}")
+    public ResponseEntity<List<AppointmentResponse>> getAllByCustomer(@PathVariable UUID customerId) {
+
+        return ResponseEntity.ok(
+                appointmentService.getCustomerAppointments(
+                        customerId
+                )
+        );
+    }
+
+    @PutMapping("/{customerId}")
+    public void rescheduleAppointment(@PathVariable UUID customerId, @RequestBody UpdateAppointmentRequest appointmentRequest) {
+                appointmentService.rescheduleAppointment(
+                        customerId, appointmentRequest
+                );
+    }
+
+
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<AppointmentResponse>>
     getByCustomer(@PathVariable UUID customerId) {
@@ -67,7 +85,7 @@ public class AppointmentController {
         );
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/cancel/{id}")
     public ResponseEntity<Void> cancel(
             @PathVariable UUID id) {
 
@@ -76,15 +94,22 @@ public class AppointmentController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/available-slots")
-    public ResponseEntity<List<AvailableSlotResponse>> getAvailableSlots(
-            @RequestParam UUID branchId,
-            @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate date) {
-        return ResponseEntity.ok(
-               null
-               // appointmentService.getAvailableSlots(branchId, date)
-        );
+    @PutMapping("/confirm/{id}")
+    public ResponseEntity<Void> confirm(
+            @PathVariable UUID id) {
+
+        appointmentService.confirmAppointment(id);
+
+        return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/complete/{id}")
+    public ResponseEntity<Void> complete(
+            @PathVariable UUID id) {
+
+        appointmentService.completeAppointment(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
 }
