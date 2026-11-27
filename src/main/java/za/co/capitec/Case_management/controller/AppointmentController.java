@@ -94,7 +94,16 @@ public class AppointmentController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/confirm/{id}")
+    @PatchMapping("/delete/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable UUID id) {
+
+        appointmentService.deleteAppointment(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/confirm/{id}")
     public ResponseEntity<Void> confirm(
             @PathVariable UUID id) {
 
@@ -103,7 +112,7 @@ public class AppointmentController {
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/complete/{id}")
+    @PatchMapping("/complete/{id}")
     public ResponseEntity<Void> complete(
             @PathVariable UUID id) {
 

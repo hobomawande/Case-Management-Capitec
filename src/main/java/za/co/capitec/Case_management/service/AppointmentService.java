@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class AppointmentService {
@@ -148,10 +149,13 @@ public class AppointmentService {
     @Transactional(readOnly = true)
     public List<AppointmentResponse> getAllAppointments() {
 
-        return appointmentRepository.findAll()
+
+        var list = appointmentRepository.findAll()
                 .stream()
                 .map(appointment ->
                         mapToResponse(appointment, null))
+                .toList();
+        return  list.stream().filter(item -> item.status() != AppointmentStatus.NO_SHOW)
                 .toList();
     }
 
@@ -180,10 +184,12 @@ public class AppointmentService {
                     "Customer not found");
         }
 
-        return appointmentRepository
+        var list = appointmentRepository
                 .findByCustomerId(customerId)
                 .stream()
                 .map(a -> mapToResponse(a, null))
+                .toList();
+        return  list.stream().filter(item -> item.status() != AppointmentStatus.NO_SHOW)
                 .toList();
     }
 
@@ -229,6 +235,24 @@ public class AppointmentService {
         );
 
     }
+
+    @Transactional
+    public void deleteAppointment(UUID id) {
+
+        Appointment appointment = appointmentRepository
+                .findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Appointment not found"));
+
+
+        appointment.setStatus(
+                AppointmentStatus.NO_SHOW);
+
+        appointmentRepository.save(appointment);
+
+    }
+
 
     @Transactional
     public void confirmAppointment(UUID id) {
@@ -284,7 +308,7 @@ public class AppointmentService {
                                 "Appointment not found"));
 
         if (appointment.getStatus() ==
-                AppointmentStatus.CONFIRMED || appointment.getStatus() ==
+                AppointmentStatus.COMPLETED || appointment.getStatus() ==
                 AppointmentStatus.CANCELLED || appointment.getStatus() ==
                 AppointmentStatus.NO_SHOW) {
             throw new IllegalStateException(
@@ -372,7 +396,7 @@ public class AppointmentService {
     private AppointmentResponse mapToResponse(
             Appointment a, CaseRecord c) {
 
-        return new AppointmentResponse(
+        return   new AppointmentResponse(
                 a.getId(),
                 a.getCustomer().getId(),
                 a.getCustomer().getFullName(),
@@ -384,7 +408,7 @@ public class AppointmentService {
                 a.getStatus(),
                 a.getAppointmentReference(),
                 a.getProvince()
-        );
+        ) ;
     }
 
     public void sendEmailAfterCommit(Runnable emailAction) {
