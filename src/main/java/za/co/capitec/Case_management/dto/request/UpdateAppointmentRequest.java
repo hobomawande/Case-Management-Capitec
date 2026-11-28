@@ -19,4 +19,7 @@ public class UpdateAppointmentRequest {
     @NotBlank
     private LocalTime startTime;
 
+    @NotBlank
+    private String userId;
+
 }

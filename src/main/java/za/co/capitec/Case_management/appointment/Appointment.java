@@ -48,7 +48,7 @@ public class Appointment {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private AppointmentStatus status = AppointmentStatus.BOOKED;
+    private AppointmentStatus status = AppointmentStatus.PENDING;
 
     @Column(nullable = false)
     private String province;

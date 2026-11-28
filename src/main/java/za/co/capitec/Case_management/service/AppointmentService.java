@@ -13,11 +13,13 @@ import za.co.capitec.Case_management.cases.CaseRecord;
 import za.co.capitec.Case_management.cases.CaseStatus;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
 import za.co.capitec.Case_management.dto.request.UpdateAppointmentRequest;
+import za.co.capitec.Case_management.dto.request.UppointmentsUpdate;
 import za.co.capitec.Case_management.dto.response.AppointmentResponse;
 import za.co.capitec.Case_management.repository.*;
 import za.co.capitec.Case_management.staff.StaffUser;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
@@ -95,7 +97,7 @@ public class AppointmentService {
                 request.appointmentDate());
         appointment.setStartTime(request.startTime());
         appointment.setServiceName(request.serviceName());
-        appointment.setStatus(AppointmentStatus.BOOKED);
+        appointment.setStatus(AppointmentStatus.PENDING);
        appointment.setProvince(request.province());
         appointment.setAppointmentReference(
                 "APT-" + UUID.randomUUID()
@@ -193,7 +195,7 @@ public class AppointmentService {
     }
 
     @Transactional
-    public void cancelAppointment(UUID id) {
+    public void cancelAppointment(UUID id, UUID userId) {
 
         Appointment appointment = appointmentRepository
                 .findById(id)
@@ -206,7 +208,6 @@ public class AppointmentService {
             throw new IllegalStateException(
                     "Appointment already cancelled");
         }
-
         if (appointment.getStatus() ==
                 AppointmentStatus.COMPLETED ||
                 appointment.getStatus() ==
@@ -225,6 +226,46 @@ public class AppointmentService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
+
+        StaffUser user = customerRepository
+                .findById(userId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+
+        CaseRecord caseRecord = caseRepository.findByAppointmentId(id)
+                        .orElseThrow(()->
+                            new IllegalArgumentException("Case not found")
+                        );
+
+        caseRecord.setStatus(CaseStatus.CANCELLED);
+        caseRecord.setClosedAt(LocalDateTime.now());
+        caseRecord.setAssignedTo(user);
+        caseRecord.setClosedAt(LocalDateTime.now());
+        caseRecord = caseRepository.save(caseRecord);
+
+
+
+        CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
+        if(history == null){
+            throw new IllegalStateException(
+                    "Case history not available");
+        }
+        history.setOldStatus(CaseStatus.OPEN);
+        history.setNewStatus(CaseStatus.CANCELLED);
+        history.setNotes("Appointment cancelled by " + user.getId() );
+        history.setUpdatedBy(user);
+        historyRepository.save(history);
+
+        String appointmentReference = appointment.getAppointmentReference();
+        sendEmailAfterCommit(() ->
+                emailService.sendBookingReceived(
+                        customer.getEmail(),
+                        customer.getFullName(),
+                        appointmentReference
+                )
+        );
+
         sendEmailAfterCommit(() ->
                 emailService.sendAppointmentCancelled(
                         customer.getEmail(),
@@ -246,7 +287,7 @@ public class AppointmentService {
 
 
         appointment.setStatus(
-                AppointmentStatus.NO_SHOW);
+                AppointmentStatus.DELETED);
 
         appointmentRepository.save(appointment);
 
@@ -254,10 +295,10 @@ public class AppointmentService {
 
 
     @Transactional
-    public void confirmAppointment(UUID id) {
+    public void confirmAppointment(UppointmentsUpdate uppointmentsUpdate) {
 
         Appointment appointment = appointmentRepository
-                .findById(id)
+                .findById(UUID.fromString(uppointmentsUpdate.getAppointmentId()))
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Appointment not found"));
@@ -286,6 +327,35 @@ public class AppointmentService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
+
+
+        StaffUser user = customerRepository
+                .findById(UUID.fromString(uppointmentsUpdate.getUserId()))
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+
+        CaseRecord caseRecord = caseRepository.findByAppointmentId(UUID.fromString(uppointmentsUpdate.getAppointmentId()))
+                .orElseThrow(()->
+                        new IllegalArgumentException("Case not found")
+                );
+
+        caseRecord.setStatus(CaseStatus.IN_PROGRESS);
+        caseRecord.setAssignedTo(user);
+        caseRecord = caseRepository.save(caseRecord);
+
+
+        CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
+        if(history == null){
+            throw new IllegalStateException(
+                    "Case history not available");
+        }
+        history.setOldStatus(CaseStatus.OPEN);
+        history.setNewStatus(CaseStatus.IN_PROGRESS);
+        history.setNotes("Appointment confirmed by " + user.getId() );
+        history.setUpdatedBy(user);
+        historyRepository.save(history);
+
         sendEmailAfterCommit(() ->
                 emailService.sendAppointmentConfirmed(
                         customer.getEmail(),
@@ -296,6 +366,65 @@ public class AppointmentService {
 
     }
 
+    @Transactional
+    public void noshowAppointment(UppointmentsUpdate uppointmentsUpdate) {
+
+        Appointment appointment = appointmentRepository
+                .findById(UUID.fromString(uppointmentsUpdate.getAppointmentId()))
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Appointment not found"));
+
+        appointment.setStatus(
+                AppointmentStatus.NO_SHOW);
+
+        appointmentRepository.save(appointment);
+
+        StaffUser customer = customerRepository
+                .findById(appointment.getCustomer().getId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+        StaffUser user = customerRepository
+                .findById(UUID.fromString(uppointmentsUpdate.getUserId()))
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+
+        CaseRecord caseRecord = caseRepository.findByAppointmentId(UUID.fromString(uppointmentsUpdate.getAppointmentId()))
+                .orElseThrow(()->
+                        new IllegalArgumentException("Case not found")
+                );
+
+        caseRecord.setStatus(CaseStatus.CANCELLED);
+        caseRecord.setClosedAt(LocalDateTime.now());
+        caseRecord.setAssignedTo(user);
+        caseRecord.setClosedAt(LocalDateTime.now());
+        caseRecord.setResolution("Customer did not show up for their appointment");
+        caseRecord = caseRepository.save(caseRecord);
+
+
+
+        CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
+        if(history == null){
+            throw new IllegalStateException(
+                    "Case history not available");
+        }
+        history.setOldStatus(CaseStatus.IN_PROGRESS);
+        history.setNewStatus(CaseStatus.CANCELLED);
+        history.setNotes("Appointment cancelled by " + user.getId() );
+        history.setUpdatedBy(user);
+        historyRepository.save(history);
+
+        sendEmailAfterCommit(() ->
+                emailService.sendAppointmentCancelled(
+                        customer.getEmail(),
+                        customer.getFullName(),
+                        appointment.getAppointmentReference()
+                )
+        );
+
+    }
 
     @Transactional
     public void rescheduleAppointment(UUID id, UpdateAppointmentRequest request) {
@@ -323,6 +452,37 @@ public class AppointmentService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
+
+        StaffUser user = customerRepository
+                .findById(UUID.fromString(request.getUserId()))
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+
+        CaseRecord caseRecord = caseRepository.findByAppointmentId(id)
+                .orElseThrow(()->
+                        new IllegalArgumentException("Case not found")
+                );
+
+        caseRecord.setStatus(CaseStatus.RESCHEDULE);
+        caseRecord.setClosedAt(LocalDateTime.now());
+        caseRecord.setAssignedTo(user);
+        caseRecord.setClosedAt(LocalDateTime.now());
+        caseRecord = caseRepository.save(caseRecord);
+
+
+
+        CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
+        if(history == null){
+            throw new IllegalStateException(
+                    "Case history not available");
+        }
+        history.setOldStatus(CaseStatus.OPEN);
+        history.setNewStatus(CaseStatus.CANCELLED);
+        history.setNotes("Appointment rescheduled by " + user.getId() );
+        history.setUpdatedBy(user);
+        historyRepository.save(history);
+
         sendEmailAfterCommit(() ->
                 emailService.rescheduleAppointmentConfirmed(
                         customer.getEmail(),
@@ -335,10 +495,10 @@ public class AppointmentService {
 
 
     @Transactional
-    public void completeAppointment(UUID id) {
+    public void completeAppointment(UppointmentsUpdate uppointmentsUpdate) {
 
         Appointment appointment = appointmentRepository
-                .findById(id)
+                .findById(UUID.fromString(uppointmentsUpdate.getAppointmentId()))
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Appointment not found"));
@@ -358,7 +518,7 @@ public class AppointmentService {
         }
 
         appointment.setStatus(
-                AppointmentStatus.CONFIRMED);
+                AppointmentStatus.COMPLETED);
 
         appointmentRepository.save(appointment);
 
@@ -367,6 +527,36 @@ public class AppointmentService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
+        StaffUser user = customerRepository
+                .findById(UUID.fromString(uppointmentsUpdate.getUserId()))
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Customer not found"));
+
+        CaseRecord caseRecord = caseRepository.findByAppointmentId(UUID.fromString(uppointmentsUpdate.getAppointmentId()))
+                .orElseThrow(()->
+                        new IllegalArgumentException("Case not found")
+                );
+
+        caseRecord.setStatus(CaseStatus.RESOLVED);
+        caseRecord.setClosedAt(LocalDateTime.now());
+        caseRecord.setAssignedTo(user);
+        caseRecord.setClosedAt(LocalDateTime.now());
+        caseRecord = caseRepository.save(caseRecord);
+
+
+
+        CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
+        if(history == null){
+            throw new IllegalStateException(
+                    "Case history not available");
+        }
+        history.setOldStatus(CaseStatus.IN_PROGRESS);
+        history.setNewStatus(CaseStatus.RESOLVED);
+        history.setNotes("Appointment resolved by " + user.getId() );
+        history.setUpdatedBy(user);
+        historyRepository.save(history);
+
         sendEmailAfterCommit(() ->
                 emailService.sendAppointmentCompleted(
                         customer.getEmail(),
