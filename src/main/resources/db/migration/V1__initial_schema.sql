@@ -73,9 +73,6 @@ CREATE TABLE case_notes (
 CREATE INDEX idx_appointments_customer
     ON appointments(customer_id);
 
-CREATE INDEX idx_appointments_date
-    ON appointments(appointment_date);
-
 CREATE INDEX idx_cases_customer
     ON case_records(customer_id);
 

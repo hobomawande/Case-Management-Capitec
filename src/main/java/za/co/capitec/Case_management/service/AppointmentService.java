@@ -104,7 +104,6 @@ public class AppointmentService {
 
         appointment = appointmentRepository.save(appointment);
 
-        // Automatically create case
         CaseRecord caseRecord = new CaseRecord();
 
         caseRecord.setCaseNumber(
@@ -122,7 +121,6 @@ public class AppointmentService {
 
         caseRecord = caseRepository.save(caseRecord);
 
-        // Record initial case history
         CaseHistory history = new CaseHistory();
 
         history.setCaseRecord(caseRecord);
@@ -134,6 +132,7 @@ public class AppointmentService {
         );
 
         historyRepository.save(history);
+
         String appointmentReference = appointment.getAppointmentReference();
         sendEmailAfterCommit(() ->
                 emailService.sendBookingReceived(
@@ -143,7 +142,7 @@ public class AppointmentService {
                 )
         );
 
-        return mapToResponse(appointment, caseRecord);
+  return mapToResponse(appointment, caseRecord);
     }
 
     @Transactional(readOnly = true)
