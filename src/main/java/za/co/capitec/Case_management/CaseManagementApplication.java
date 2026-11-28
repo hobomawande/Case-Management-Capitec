@@ -9,5 +9,4 @@ public class CaseManagementApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(CaseManagementApplication.class, args);
 	}
-
 }

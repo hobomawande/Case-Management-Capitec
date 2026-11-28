@@ -7,5 +7,8 @@ public enum CaseStatus {
     RESOLVED,
     CLOSED,
     CANCELLED,
-    RESCHEDULE
+    RESCHEDULE,
+    DELETED,
+    NO_SHOW,
+    COMPLETED
 }
