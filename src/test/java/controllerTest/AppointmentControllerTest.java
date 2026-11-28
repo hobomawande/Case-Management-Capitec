@@ -126,16 +126,16 @@ class AppointmentControllerTest {
     void shouldCancelAppointmentSuccessfully() {
 
         doNothing().when(appointmentService)
-                .cancelAppointment(appointmentId);
+                .cancelAppointment(any());
 
         ResponseEntity<Void> result =
-                appointmentController.cancel(appointmentId);
+                appointmentController.cancel(any());
 
         assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
         assertNull(result.getBody());
 
         verify(appointmentService, times(1))
-                .cancelAppointment(appointmentId);
+                .cancelAppointment(any());
     }
 
     @Test

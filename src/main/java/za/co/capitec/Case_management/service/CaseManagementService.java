@@ -275,29 +275,29 @@ public class CaseManagementService {
         historyRepository.save(history);
     }
 
-    private boolean isValidTransition(
-            CaseStatus oldStatus,
-            CaseStatus newStatus) {
+    private boolean isValidTransition( CaseStatus oldStatus, CaseStatus newStatus) {
 
         return switch (oldStatus) {
             case OPEN ->
                     newStatus == CaseStatus.IN_PROGRESS ||
-                            newStatus == CaseStatus.CANCELLED;
+                            newStatus == CaseStatus.CANCELLED || newStatus == CaseStatus.RESCHEDULE;
 
             case IN_PROGRESS ->
                     newStatus == CaseStatus.PENDING ||
                             newStatus == CaseStatus.RESOLVED ||
-                            newStatus == CaseStatus.CANCELLED;
+                            newStatus == CaseStatus.CANCELLED || newStatus == CaseStatus.RESCHEDULE;
 
             case PENDING ->
                     newStatus == CaseStatus.IN_PROGRESS ||
-                            newStatus == CaseStatus.CANCELLED;
+                            newStatus == CaseStatus.CANCELLED || newStatus == CaseStatus.RESCHEDULE;
 
             case RESOLVED ->
                     newStatus == CaseStatus.CLOSED ||
-                            newStatus == CaseStatus.IN_PROGRESS;
+                            newStatus == CaseStatus.IN_PROGRESS || newStatus == CaseStatus.RESCHEDULE;
+            case RESCHEDULE -> newStatus == CaseStatus.IN_PROGRESS ||newStatus ==  CaseStatus.CANCELLED
+                    || newStatus == CaseStatus.CLOSED || newStatus == CaseStatus.DELETED;
 
-            case CLOSED, CANCELLED -> false;
+            case CLOSED, CANCELLED, DELETED , COMPLETED, NO_SHOW  -> false;
         };
     }
 

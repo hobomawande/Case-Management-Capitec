@@ -1,22 +1,17 @@
 package za.co.capitec.Case_management.controller;
 
-import jakarta.validation.OverridesAttribute;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
-import java.time.LocalDate;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
 import za.co.capitec.Case_management.dto.request.UpdateAppointmentRequest;
-import za.co.capitec.Case_management.dto.request.UppointmentsUpdate;
+import za.co.capitec.Case_management.dto.request.AppointmentsUpdate;
 import za.co.capitec.Case_management.dto.response.AppointmentResponse;
-import za.co.capitec.Case_management.dto.response.AvailableSlotResponse;
 import za.co.capitec.Case_management.service.AppointmentService;
 
 import java.util.List;
@@ -33,8 +28,7 @@ public class AppointmentController {
     }
 
     @PostMapping
-    public ResponseEntity<AppointmentResponse> book(
-            @Valid @RequestBody AppointmentRequest request) {
+    public ResponseEntity<AppointmentResponse> book(@Valid @RequestBody AppointmentRequest request) {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(appointmentService.bookAppointment(request));
@@ -49,8 +43,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AppointmentResponse> getById(
-            @PathVariable UUID id) {
+    public ResponseEntity<AppointmentResponse> getById(@PathVariable UUID id) {
 
         return ResponseEntity.ok(
                 appointmentService.getAppointment(id)
@@ -69,9 +62,7 @@ public class AppointmentController {
 
     @PutMapping("/{customerId}")
     public void rescheduleAppointment(@PathVariable UUID customerId, @RequestBody UpdateAppointmentRequest appointmentRequest) {
-                appointmentService.rescheduleAppointment(
-                        customerId, appointmentRequest
-                );
+                appointmentService.rescheduleAppointment(customerId, appointmentRequest);
     }
 
 
@@ -86,44 +77,42 @@ public class AppointmentController {
         );
     }
 
-    @PatchMapping("/cancel/{id}")
-    public ResponseEntity<Void> cancel(
-            @PathVariable UUID id) {
+    @PatchMapping("/cancel")
+    public ResponseEntity<Void> cancel(@RequestBody AppointmentsUpdate appointmentsUpdate) {
 
-        appointmentService.cancelAppointment(id);
-
-        return ResponseEntity.noContent().build();
-    }
-
-    @PatchMapping("/delete/{id}")
-    public ResponseEntity<Void> delete(
-            @PathVariable UUID id) {
-
-        appointmentService.deleteAppointment(id);
+        appointmentService.cancelAppointment(appointmentsUpdate);
 
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/confirm/{id}")
-    public ResponseEntity<Void> confirm(@RequestBody UppointmentsUpdate uppointmentsUpdate) {
+    @PatchMapping("/delete")
+    public ResponseEntity<Void> delete( @RequestBody AppointmentsUpdate appointmentsUpdate) {
 
-        appointmentService.confirmAppointment(uppointmentsUpdate);
-
-        return ResponseEntity.noContent().build();
-    }
-
-    @PatchMapping("/complete/{id}")
-    public ResponseEntity<Void> complete( @RequestBody UppointmentsUpdate uppointmentsUpdate) {
-
-        appointmentService.completeAppointment(uppointmentsUpdate);
+        appointmentService.deleteAppointment(appointmentsUpdate);
 
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/noshow/{id}")
-    public ResponseEntity<Void> noshow(@RequestBody UppointmentsUpdate uppointmentsUpdate) {
+    @PatchMapping("/confirm")
+    public ResponseEntity<Void> confirm(@RequestBody AppointmentsUpdate appointmentsUpdate) {
 
-        appointmentService.noshowAppointment(uppointmentsUpdate);
+        appointmentService.confirmAppointment(appointmentsUpdate);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/complete")
+    public ResponseEntity<Void> complete( @RequestBody AppointmentsUpdate appointmentsUpdate) {
+
+        appointmentService.completeAppointment(appointmentsUpdate);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/noshow")
+    public ResponseEntity<Void> noshow(@RequestBody AppointmentsUpdate appointmentsUpdate) {
+
+        appointmentService.noshowAppointment(appointmentsUpdate);
 
         return ResponseEntity.noContent().build();
     }

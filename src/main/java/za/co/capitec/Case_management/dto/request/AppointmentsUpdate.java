@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class UppointmentsUpdate {
+public class AppointmentsUpdate {
     private  String appointmentId;
     private String userId;
 }
