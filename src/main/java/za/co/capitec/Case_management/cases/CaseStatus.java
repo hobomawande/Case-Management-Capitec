@@ -6,5 +6,6 @@ public enum CaseStatus {
     PENDING,
     RESOLVED,
     CLOSED,
-    CANCELLED
+    CANCELLED,
+    RESCHEDULE
 }

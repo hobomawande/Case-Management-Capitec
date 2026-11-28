@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
 import za.co.capitec.Case_management.dto.request.UpdateAppointmentRequest;
+import za.co.capitec.Case_management.dto.request.UppointmentsUpdate;
 import za.co.capitec.Case_management.dto.response.AppointmentResponse;
 import za.co.capitec.Case_management.dto.response.AvailableSlotResponse;
 import za.co.capitec.Case_management.service.AppointmentService;
@@ -104,21 +105,26 @@ public class AppointmentController {
     }
 
     @PatchMapping("/confirm/{id}")
-    public ResponseEntity<Void> confirm(
-            @PathVariable UUID id) {
+    public ResponseEntity<Void> confirm(@RequestBody UppointmentsUpdate uppointmentsUpdate) {
 
-        appointmentService.confirmAppointment(id);
+        appointmentService.confirmAppointment(uppointmentsUpdate);
 
         return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/complete/{id}")
-    public ResponseEntity<Void> complete(
-            @PathVariable UUID id) {
+    public ResponseEntity<Void> complete( @RequestBody UppointmentsUpdate uppointmentsUpdate) {
 
-        appointmentService.completeAppointment(id);
+        appointmentService.completeAppointment(uppointmentsUpdate);
 
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/noshow/{id}")
+    public ResponseEntity<Void> noshow(@RequestBody UppointmentsUpdate uppointmentsUpdate) {
+
+        appointmentService.noshowAppointment(uppointmentsUpdate);
+
+        return ResponseEntity.noContent().build();
+    }
 }

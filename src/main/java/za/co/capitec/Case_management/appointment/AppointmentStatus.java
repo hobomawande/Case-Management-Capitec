@@ -1,9 +1,10 @@
 package za.co.capitec.Case_management.appointment;
 
 public enum AppointmentStatus {
-    BOOKED,
+    PENDING,
     CONFIRMED,
     COMPLETED,
     CANCELLED,
-    NO_SHOW
+    NO_SHOW,
+    DELETED
 }
