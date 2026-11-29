@@ -10,10 +10,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import za.co.capitec.Case_management.controller.AppointmentController;
+import za.co.capitec.Case_management.Controller.AppointmentController;
 import za.co.capitec.Case_management.dto.request.AppointmentRequest;
 import za.co.capitec.Case_management.dto.response.AppointmentResponse;
-import za.co.capitec.Case_management.service.AppointmentService;
+import za.co.capitec.Case_management.Services.AppointmentService;
 
 import java.util.List;
 import java.util.UUID;
