@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 
 import java.util.UUID;
 
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.ILoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,19 +18,20 @@ import za.co.capitec.Case_management.Services.AppointmentService;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/appointments")
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
 
-    public AppointmentController(AppointmentService appointmentService) {
+    public AppointmentController(AppointmentService appointmentService ){
         this.appointmentService = appointmentService;
     }
 
     @PostMapping
     public ResponseEntity<AppointmentResponse> book(@Valid @RequestBody AppointmentRequest request) {
-
+        log.info("==== Starting operation : create appointment === ");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(appointmentService.bookAppointment(request));
     }

@@ -1,5 +1,6 @@
 package za.co.capitec.Case_management.Services;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -27,7 +28,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
-
+@Slf4j
 @Service
 public class AppointmentService implements IAppointmentService {
 
@@ -56,13 +57,13 @@ public class AppointmentService implements IAppointmentService {
 
     @Transactional
     public AppointmentResponse bookAppointment(AppointmentRequest request) {
-
+    log.info(" ** retrieving customer information **");
         StaffUser customer = customerRepository
                 .findById(request.getCustomerId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
-
+        log.info(" ** retrieving branch information **");
         Branch branch = iBranchRepository
                 .findById(request.getBranchId())
                 .orElseThrow(() ->
@@ -73,12 +74,12 @@ public class AppointmentService implements IAppointmentService {
             throw new IllegalArgumentException(
                     "Branch is not active");
         }
-
+        log.info(" ** validating date and time for appointment **");
         validateAppointmentTime(
                 request.getAppointmentDate(),
                 request.getStartTime()
         );
-
+        log.info(" ** checking for duplicates **");
         boolean occupied =
                 iAppointmentRepository
                         .existsByBranchIdAndAppointmentDateAndStartTimeAndStatusNot(
@@ -92,6 +93,7 @@ public class AppointmentService implements IAppointmentService {
             throw new IllegalStateException(
                     "Appointment slot is already booked");
         }
+        log.info(" ** preparing appointment record information **");
         Appointment appointment = new Appointment();
         appointment.setCustomer(customer);
         appointment.setBranch(branch);
@@ -105,9 +107,10 @@ public class AppointmentService implements IAppointmentService {
                 "APT-" + UUID.randomUUID()
                         .toString().substring(0, 8).toUpperCase()
         );
-
+        log.info(" ** saving appointment **");
         appointment = iAppointmentRepository.save(appointment);
 
+        log.info(" ** building case record details **");
         CaseRecord caseRecord = new CaseRecord();
 
         caseRecord.setCaseNumber(
@@ -123,8 +126,10 @@ public class AppointmentService implements IAppointmentService {
         caseRecord.setPriority(CasePriority.MEDIUM);
         caseRecord.setStatus(CaseStatus.OPEN);
 
+        log.info(" ** saving case record **");
         caseRecord = iCaseRepository.save(caseRecord);
 
+        log.info(" **building case history information **");
         CaseHistory history = new CaseHistory();
 
         history.setCaseRecord(caseRecord);
@@ -134,9 +139,10 @@ public class AppointmentService implements IAppointmentService {
                 "Automatically created from Appointment "
                         + appointment.getAppointmentReference()
         );
-
+        log.info(" ** saving case history **");
         historyRepository.save(history);
 
+        log.info(" ** sending booking notification to customer**");
         String appointmentReference = appointment.getAppointmentReference();
         sendEmailAfterCommit(() ->
                 emailService.sendBookingReceived(
@@ -145,26 +151,27 @@ public class AppointmentService implements IAppointmentService {
                         appointmentReference
                 )
         );
-
-  return mapToResponse(appointment, caseRecord);
+        log.info("====== appointment create successfully ==========");
+    return mapToResponse(appointment, caseRecord);
     }
 
     @Transactional(readOnly = true)
     public List<AppointmentResponse> getAllAppointments() {
 
-
+        log.info(" ** retrieving all appointments **");
         var list = iAppointmentRepository.findAll()
                 .stream()
                 .map(appointment ->
                         mapToResponse(appointment, null))
                 .toList();
+        log.info("=====  Successfully retrieved appointments =======");
         return  list.stream().filter(item -> item.status() != AppointmentStatus.DELETED)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public AppointmentResponse getAppointment(UUID id) {
-
+        log.info(" ** retrieving appointment **");
         Appointment appointment = iAppointmentRepository
                 .findById(id)
                 .orElseThrow(() ->
@@ -175,12 +182,13 @@ public class AppointmentService implements IAppointmentService {
                 .findByAppointmentId(id)
                 .orElse(null);
 
+        log.info("==== Successfully retrieved appointment ====");
         return mapToResponse(appointment, caseRecord);
     }
 
     @Transactional(readOnly = true)
     public List<AppointmentResponse> getCustomerAppointments(UUID customerId) {
-
+        log.info(" ** retrieving appointments belonging to a customer **");
         if (!customerRepository.existsById(customerId)) {
             throw new IllegalArgumentException(
                     "Customer not found");
@@ -191,19 +199,20 @@ public class AppointmentService implements IAppointmentService {
                 .stream()
                 .map(a -> mapToResponse(a, null))
                 .toList();
+        log.info("==== Successfully retrieved customers appointments =======");
         return  list.stream().filter(item -> item.status() != AppointmentStatus.NO_SHOW)
                 .toList();
     }
 
     @Transactional
     public void cancelAppointment(AppointmentsUpdate appointmentsUpdate) {
-
+        log.info(" ** retrieving appointment for cancellation **");
         Appointment appointment = iAppointmentRepository
                 .findById(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Appointment not found"));
-
+        log.info(" ** checking eligibility for cancellation **");
         if (appointment.getStatus() ==
                 AppointmentStatus.CANCELLED) {
             throw new IllegalStateException(
@@ -216,10 +225,10 @@ public class AppointmentService implements IAppointmentService {
             throw new IllegalStateException(
                     "Completed appointments cannot be cancelled");
         }
-
+        log.info(" ** cancelling the appointment **");
         appointment.setStatus(
                 AppointmentStatus.CANCELLED);
-
+        log.info(" ** saving cancelled appointment **");
         iAppointmentRepository.save(appointment);
 
         StaffUser customer = customerRepository
@@ -234,6 +243,7 @@ public class AppointmentService implements IAppointmentService {
                         new IllegalArgumentException(
                                 "Customer not found"));
 
+        log.info(" ** updating case record for the cancelled appointment **");
         CaseRecord caseRecord = iCaseRepository.findByAppointmentId(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                         .orElseThrow(()->
                             new IllegalArgumentException("Case not found")
@@ -243,10 +253,11 @@ public class AppointmentService implements IAppointmentService {
         caseRecord.setClosedAt(LocalDateTime.now());
         caseRecord.setAssignedTo(user);
         caseRecord.setClosedAt(LocalDateTime.now());
+        log.info(" ** saving case record for cancelled appointment **");
         caseRecord = iCaseRepository.save(caseRecord);
 
 
-
+        log.info(" ** updating case history for cancelled appointment **");
         CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
         if(history == null){
             throw new IllegalStateException(
@@ -256,17 +267,10 @@ public class AppointmentService implements IAppointmentService {
         history.setNewStatus(CaseStatus.CANCELLED);
         history.setNotes("Appointment cancelled by " + user.getId() );
         history.setUpdatedBy(user);
+        log.info(" ** saving case history for cancelled appointment **");
         historyRepository.save(history);
 
-        String appointmentReference = appointment.getAppointmentReference();
-        sendEmailAfterCommit(() ->
-                emailService.sendBookingReceived(
-                        customer.getEmail(),
-                        customer.getFullName(),
-                        appointmentReference
-                )
-        );
-
+        log.info(" ** sending notification to customer **");
         sendEmailAfterCommit(() ->
                 emailService.sendAppointmentCancelled(
                         customer.getEmail(),
@@ -274,12 +278,12 @@ public class AppointmentService implements IAppointmentService {
                         appointment.getAppointmentReference()
                 )
         );
-
+        log.info("==== Successfully cancelled an appointment =======");
     }
 
     @Transactional
     public void deleteAppointment(@RequestBody AppointmentsUpdate appointmentsUpdate) {
-
+        log.info(" ** retrieving appointment information **");
         Appointment appointment = iAppointmentRepository
                 .findById(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                 .orElseThrow(() ->
@@ -288,7 +292,7 @@ public class AppointmentService implements IAppointmentService {
 
         appointment.setStatus(
                 AppointmentStatus.DELETED);
-
+        log.info(" ** saving deleted appointment **");
         iAppointmentRepository.save(appointment);
 
         StaffUser user = customerRepository
@@ -296,7 +300,7 @@ public class AppointmentService implements IAppointmentService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
-
+        log.info(" ** updating case record of deleted appointment  **");
         CaseRecord caseRecord = iCaseRepository.findByAppointmentId(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                 .orElseThrow(()->
                         new IllegalArgumentException("Case not found")
@@ -305,9 +309,10 @@ public class AppointmentService implements IAppointmentService {
         caseRecord.setStatus(CaseStatus.DELETED);
         caseRecord.setAssignedTo(user);
         caseRecord.setClosedAt(LocalDateTime.now());
+        log.info(" ** saving case record for deleted appointment  **");
         caseRecord = iCaseRepository.save(caseRecord);
 
-
+        log.info(" ** updating case history for deleted appointment **");
         CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
         if(history == null){
             throw new IllegalStateException(
@@ -317,19 +322,21 @@ public class AppointmentService implements IAppointmentService {
         history.setNewStatus(CaseStatus.DELETED);
         history.setNotes("Appointment deleted by " + user.getId() );
         history.setUpdatedBy(user);
+        log.info(" ** saving deleted appointment**");
         historyRepository.save(history);
+        log.info("===== Successfully deleted appointment  ======");
     }
 
 
     @Transactional
     public void confirmAppointment(AppointmentsUpdate appointmentsUpdate) {
-
+        log.info(" ** retrieving apointment information **");
         Appointment appointment = iAppointmentRepository
                 .findById(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Appointment not found"));
-
+        log.info(" ** checking eligibility to confirm **");
         if (appointment.getStatus() ==
                 AppointmentStatus.CONFIRMED) {
             throw new IllegalStateException(
@@ -346,7 +353,7 @@ public class AppointmentService implements IAppointmentService {
 
         appointment.setStatus(
                 AppointmentStatus.CONFIRMED);
-
+        log.info(" ** saving confirmed appointment **");
         iAppointmentRepository.save(appointment);
 
         StaffUser customer = customerRepository
@@ -355,7 +362,7 @@ public class AppointmentService implements IAppointmentService {
                         new IllegalArgumentException(
                                 "Customer not found"));
 
-
+        log.info(" ** updating case record for the appointment**");
         StaffUser user = customerRepository
                 .findById(UUID.fromString(appointmentsUpdate.getUserId()))
                 .orElseThrow(() ->
@@ -369,9 +376,10 @@ public class AppointmentService implements IAppointmentService {
 
         caseRecord.setStatus(CaseStatus.IN_PROGRESS);
         caseRecord.setAssignedTo(user);
+        log.info(" ** saving case record for confirmed appointment**");
         caseRecord = iCaseRepository.save(caseRecord);
 
-
+        log.info(" ** updating case history **");
         CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
         if(history == null){
             throw new IllegalStateException(
@@ -381,8 +389,9 @@ public class AppointmentService implements IAppointmentService {
         history.setNewStatus(CaseStatus.IN_PROGRESS);
         history.setNotes("Appointment confirmed by " + user.getId() );
         history.setUpdatedBy(user);
+        log.info(" ** saving case history for confirmed appointment  **");
         historyRepository.save(history);
-
+        log.info(" ** notifying the customer about the appoint status **");
         sendEmailAfterCommit(() ->
                 emailService.sendAppointmentConfirmed(
                         customer.getEmail(),
@@ -390,7 +399,7 @@ public class AppointmentService implements IAppointmentService {
                         appointment.getAppointmentReference()
                 )
         );
-
+        log.info("==== Successfully confirmed the appointment =======");
     }
 
     @Transactional
