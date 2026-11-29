@@ -1,5 +1,6 @@
 package za.co.capitec.Case_management.Services;
 
+import lombok.extern.slf4j.Slf4j;
 import za.co.capitec.Case_management.Contracts.IAuthService;
 import za.co.capitec.Case_management.Repository.IStaffRepository;
 import za.co.capitec.Case_management.Staff.StaffUser;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
+@Slf4j
 @Service
 public class AuthService implements IAuthService {
 
@@ -39,7 +41,7 @@ public class AuthService implements IAuthService {
     public AuthResponse login(LoginRequest request) {
 
         String email = request.getEmail().trim();
-
+        log.info("*** authenticating a user *****");
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         email,
@@ -54,9 +56,9 @@ public class AuthService implements IAuthService {
                                 "Invalid email or password"
                         )
                 );
-
+        log.info("*** generating json web token for the session ****");
         String token = jwtService.generateToken(staff);
-
+        log.info("==== Completed operation : login === ");
         return new AuthResponse(
                 token,
                 "Bearer",

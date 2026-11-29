@@ -164,7 +164,7 @@ public class AppointmentService implements IAppointmentService {
                 .map(appointment ->
                         mapToResponse(appointment, null))
                 .toList();
-        log.info("=====  Successfully retrieved appointments =======");
+        log.info("==== Completed operation : get all appointments === ");
         return  list.stream().filter(item -> item.status() != AppointmentStatus.DELETED)
                 .toList();
     }
@@ -182,7 +182,7 @@ public class AppointmentService implements IAppointmentService {
                 .findByAppointmentId(id)
                 .orElse(null);
 
-        log.info("==== Successfully retrieved appointment ====");
+        log.info("==== Completed operation : get appointment by id === ");
         return mapToResponse(appointment, caseRecord);
     }
 
@@ -199,7 +199,7 @@ public class AppointmentService implements IAppointmentService {
                 .stream()
                 .map(a -> mapToResponse(a, null))
                 .toList();
-        log.info("==== Successfully retrieved customers appointments =======");
+        log.info("==== Starting operation : get all appointments of a user === ");
         return  list.stream().filter(item -> item.status() != AppointmentStatus.NO_SHOW)
                 .toList();
     }
@@ -278,7 +278,7 @@ public class AppointmentService implements IAppointmentService {
                         appointment.getAppointmentReference()
                 )
         );
-        log.info("==== Successfully cancelled an appointment =======");
+        log.info("==== Completed operation : cancel appointment === ");
     }
 
     @Transactional
@@ -324,7 +324,7 @@ public class AppointmentService implements IAppointmentService {
         history.setUpdatedBy(user);
         log.info(" ** saving deleted appointment**");
         historyRepository.save(history);
-        log.info("===== Successfully deleted appointment  ======");
+        log.info("==== Completed operation : delete appointment === ");
     }
 
 
@@ -399,18 +399,18 @@ public class AppointmentService implements IAppointmentService {
                         appointment.getAppointmentReference()
                 )
         );
-        log.info("==== Successfully confirmed the appointment =======");
+        log.info("==== Completed operation : confirm appointment === ");
     }
 
     @Transactional
     public void noshowAppointment(AppointmentsUpdate appointmentsUpdate) {
-
+        log.info(" ** retrieving apointment information **");
         Appointment appointment = iAppointmentRepository
                 .findById(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Appointment not found"));
-
+        log.info(" ** saving appointment as no show **");
         appointment.setStatus(AppointmentStatus.NO_SHOW);
         iAppointmentRepository.save(appointment);
 
@@ -424,13 +424,13 @@ public class AppointmentService implements IAppointmentService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
-
+        log.info(" ** updating case record for the appointment **");
         CaseRecord caseRecord = iCaseRepository.findByAppointmentId(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                 .orElseThrow(()->
                         new IllegalArgumentException("Case not found")
                 );
-
-        caseRecord.setStatus(CaseStatus.CANCELLED);
+        log.info(" ** saving case record for no show customer **");
+        caseRecord.setStatus(CaseStatus.NO_SHOW);
         caseRecord.setClosedAt(LocalDateTime.now());
         caseRecord.setAssignedTo(user);
         caseRecord.setClosedAt(LocalDateTime.now());
@@ -438,7 +438,7 @@ public class AppointmentService implements IAppointmentService {
         caseRecord = iCaseRepository.save(caseRecord);
 
 
-
+        log.info(" ** updating case history for the appointment **");
         CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
         if(history == null){
             throw new IllegalStateException(
@@ -448,8 +448,10 @@ public class AppointmentService implements IAppointmentService {
         history.setNewStatus(CaseStatus.NO_SHOW);
         history.setNotes("Customer did not show up :  " + user.getId() );
         history.setUpdatedBy(user);
+        log.info(" ** saving case history for a no show customer **");
         historyRepository.save(history);
 
+        log.info(" ** notifying the customer about status of their appointment **");
         sendEmailAfterCommit(() ->
                 emailService.sendAppointmentCancelled(
                         customer.getEmail(),
@@ -457,18 +459,18 @@ public class AppointmentService implements IAppointmentService {
                         appointment.getAppointmentReference()
                 )
         );
-
+        log.info("==== Completed operation : no_show appointment === ");
     }
 
     @Transactional
     public void rescheduleAppointment(UUID id, UpdateAppointmentRequest request) {
-
+        log.info(" ** retrieving apointment information **");
         Appointment appointment = iAppointmentRepository
                 .findById(id)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Appointment not found"));
-
+        log.info(" ** checking eligibility for rescheduling **");
         if (appointment.getStatus() ==
                 AppointmentStatus.COMPLETED || appointment.getStatus() ==
                 AppointmentStatus.CANCELLED || appointment.getStatus() ==
@@ -476,10 +478,12 @@ public class AppointmentService implements IAppointmentService {
             throw new IllegalStateException(
                     "Appointment cannot be rescheduled");
         }
+        log.info(" ** rescheduling the appointment **");
        appointment.setServiceName(request.getServiceName());
         appointment.setStartTime(request.getStartTime());
         appointment.setAppointmentDate(request.getAppointmentDate());
         appointment.setStatus(AppointmentStatus.RESCHEDULED);
+        log.info(" ** saving rescheduled appointment **");
         iAppointmentRepository.save(appointment);
 
         StaffUser customer = customerRepository
@@ -494,6 +498,7 @@ public class AppointmentService implements IAppointmentService {
                         new IllegalArgumentException(
                                 "Customer not found"));
 
+        log.info(" ** updating case record for the rescheduled appointment **");
         CaseRecord caseRecord = iCaseRepository.findByAppointmentId(id)
                 .orElseThrow(()->
                         new IllegalArgumentException("Case not found")
@@ -504,9 +509,10 @@ public class AppointmentService implements IAppointmentService {
         caseRecord.setClosedAt(LocalDateTime.now());
         if(customer.getRole() != StaffRole.CUSTOMER)
          caseRecord.setAssignedTo(user);
+        log.info(" ** saving case record for rescheduled **");
         caseRecord = iCaseRepository.save(caseRecord);
 
-
+        log.info(" ** updating case history for rescheduled appointment **");
         CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
         if(history == null){
             throw new IllegalStateException(
@@ -515,9 +521,10 @@ public class AppointmentService implements IAppointmentService {
         history.setOldStatus(history.getNewStatus());
         history.setNewStatus(CaseStatus.RESCHEDULE);
         history.setNotes("Appointment rescheduled by " + user.getId() );
+        log.info(" ** saving case history for rescheduled appointment **");
         history.setUpdatedBy(user);
         historyRepository.save(history);
-
+        log.info(" ** notifying customer about status of their appointment **");
         sendEmailAfterCommit(() ->
                 emailService.rescheduleAppointmentConfirmed(
                         customer.getEmail(),
@@ -525,19 +532,20 @@ public class AppointmentService implements IAppointmentService {
                         appointment.getAppointmentReference()
                 )
         );
-
+        log.info("==== Completed operation : reschedule appointment === ");
     }
 
 
     @Transactional
     public void completeAppointment(AppointmentsUpdate appointmentsUpdate) {
-
+        log.info(" ** retrieving apointment information **");
         Appointment appointment = iAppointmentRepository
                 .findById(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Appointment not found"));
 
+        log.info(" ** checking for eligibility to complete appointment **");
         if (appointment.getStatus() ==
                 AppointmentStatus.COMPLETED) {
             throw new IllegalStateException(
@@ -551,7 +559,7 @@ public class AppointmentService implements IAppointmentService {
             throw new IllegalStateException(
                     "Completed appointments cannot be updated");
         }
-
+        log.info(" ** completing appointment **");
         appointment.setStatus(AppointmentStatus.COMPLETED);
         iAppointmentRepository.save(appointment);
 
@@ -565,7 +573,7 @@ public class AppointmentService implements IAppointmentService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
-
+        log.info(" ** updating case record for the completed appointment **");
         CaseRecord caseRecord = iCaseRepository.findByAppointmentId(UUID.fromString(appointmentsUpdate.getAppointmentId()))
                 .orElseThrow(()->
                         new IllegalArgumentException("Case not found")
@@ -575,10 +583,11 @@ public class AppointmentService implements IAppointmentService {
         caseRecord.setClosedAt(LocalDateTime.now());
         caseRecord.setAssignedTo(user);
         caseRecord.setClosedAt(LocalDateTime.now());
+        log.info(" ** saving case record for completed appointment **");
         caseRecord = iCaseRepository.save(caseRecord);
 
 
-
+        log.info(" ** updating case history for completed appointment **");
         CaseHistory history = historyRepository.findByCaseRecordIdOrderByCreatedAtDesc(caseRecord.getId()).getFirst();
         if(history == null){
             throw new IllegalStateException(
@@ -588,8 +597,10 @@ public class AppointmentService implements IAppointmentService {
         history.setNewStatus(CaseStatus.COMPLETED);
         history.setNotes("Appointment resolved by " + user.getId() );
         history.setUpdatedBy(user);
+        log.info(" ** saving case history for completed appointment **");
         historyRepository.save(history);
 
+        log.info(" ** notifying the customer about status of appointment **");
         sendEmailAfterCommit(() ->
                 emailService.sendAppointmentCompleted(
                         customer.getEmail(),
@@ -597,7 +608,7 @@ public class AppointmentService implements IAppointmentService {
                         appointment.getAppointmentReference()
                 )
         );
-
+        log.info("==== Completed operation : complete appointment === ");
     }
 
     public void validateAppointmentTime(LocalDate date, LocalTime time) {

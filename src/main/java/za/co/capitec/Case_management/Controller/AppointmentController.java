@@ -38,7 +38,7 @@ public class AppointmentController {
 
     @GetMapping
     public ResponseEntity<List<AppointmentResponse>> getAll() {
-
+        log.info("==== Starting operation : get all appointments === ");
         return ResponseEntity.ok(
                 appointmentService.getAllAppointments()
         );
@@ -46,7 +46,7 @@ public class AppointmentController {
 
     @GetMapping("/{id}")
     public ResponseEntity<AppointmentResponse> getById(@PathVariable UUID id) {
-
+        log.info("==== Starting operation : get appointment by id === ");
         return ResponseEntity.ok(
                 appointmentService.getAppointment(id)
         );
@@ -54,7 +54,7 @@ public class AppointmentController {
 
     @GetMapping("/my-appointments/{customerId}")
     public ResponseEntity<List<AppointmentResponse>> getAllByCustomer(@PathVariable UUID customerId) {
-
+        log.info("==== Starting operation : get all appointments of a user === ");
         return ResponseEntity.ok(
                 appointmentService.getCustomerAppointments(
                         customerId
@@ -64,14 +64,14 @@ public class AppointmentController {
 
     @PutMapping("/{customerId}")
     public void rescheduleAppointment(@PathVariable UUID customerId, @RequestBody UpdateAppointmentRequest appointmentRequest) {
+        log.info("==== Starting operation : reschedule appointment === ");
                 appointmentService.rescheduleAppointment(customerId, appointmentRequest);
     }
 
 
     @GetMapping("/customer/{customerId}")
-    public ResponseEntity<List<AppointmentResponse>>
-    getByCustomer(@PathVariable UUID customerId) {
-
+    public ResponseEntity<List<AppointmentResponse>> getByCustomer(@PathVariable UUID customerId) {
+        log.info("==== Starting operation : getbycustomer appointment === ");
         return ResponseEntity.ok(
                 appointmentService.getCustomerAppointments(
                         customerId
@@ -81,7 +81,7 @@ public class AppointmentController {
 
     @PatchMapping("/cancel")
     public ResponseEntity<Void> cancel(@RequestBody AppointmentsUpdate appointmentsUpdate) {
-
+        log.info("==== Starting operation : cancel appointment === ");
         appointmentService.cancelAppointment(appointmentsUpdate);
 
         return ResponseEntity.noContent().build();
@@ -89,7 +89,7 @@ public class AppointmentController {
 
     @PatchMapping("/delete")
     public ResponseEntity<Void> delete( @RequestBody AppointmentsUpdate appointmentsUpdate) {
-
+        log.info("==== Starting operation : delete appointment === ");
         appointmentService.deleteAppointment(appointmentsUpdate);
 
         return ResponseEntity.noContent().build();
@@ -97,7 +97,7 @@ public class AppointmentController {
 
     @PatchMapping("/confirm")
     public ResponseEntity<Void> confirm(@RequestBody AppointmentsUpdate appointmentsUpdate) {
-
+        log.info("==== Starting operation : confirm appointment === ");
         appointmentService.confirmAppointment(appointmentsUpdate);
 
         return ResponseEntity.noContent().build();
@@ -105,7 +105,7 @@ public class AppointmentController {
 
     @PatchMapping("/complete")
     public ResponseEntity<Void> complete( @RequestBody AppointmentsUpdate appointmentsUpdate) {
-
+        log.info("==== Starting operation : complete appointment === ");
         appointmentService.completeAppointment(appointmentsUpdate);
 
         return ResponseEntity.noContent().build();
@@ -113,7 +113,7 @@ public class AppointmentController {
 
     @PatchMapping("/noshow")
     public ResponseEntity<Void> noshow(@RequestBody AppointmentsUpdate appointmentsUpdate) {
-
+        log.info("==== Starting operation : no_show appointment === ");
         appointmentService.noshowAppointment(appointmentsUpdate);
 
         return ResponseEntity.noContent().build();

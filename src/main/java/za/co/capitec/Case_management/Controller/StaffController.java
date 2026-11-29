@@ -1,5 +1,6 @@
 package za.co.capitec.Case_management.Controller;
 
+import lombok.extern.slf4j.Slf4j;
 import za.co.capitec.Case_management.dto.request.RegisterStaffRequest;
 import za.co.capitec.Case_management.dto.response.StaffResponse;
 
@@ -15,6 +16,7 @@ import za.co.capitec.Case_management.Staff.StaffRole;
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/Staff")
 public class StaffController {
@@ -27,9 +29,8 @@ public class StaffController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<StaffResponse> createStaff(
-            @Valid @RequestBody RegisterStaffRequest request) {
-
+    public ResponseEntity<StaffResponse> createStaff(@Valid @RequestBody RegisterStaffRequest request) {
+        log.info("==== Starting operation : create user=== ");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(staffService.createStaff(request));
     }
@@ -37,15 +38,14 @@ public class StaffController {
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<List<StaffResponse>> getAllStaff() {
-
+        log.info("==== Starting operation : get all users === ");
         return ResponseEntity.ok(staffService.getAllStaff());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<StaffResponse> getStaffById(
-            @PathVariable UUID id) {
-
+    public ResponseEntity<StaffResponse> getStaffById(@PathVariable UUID id) {
+        log.info("==== Starting operation : getUserById === ");
         return ResponseEntity.ok(
                 staffService.getStaffById(id)
         );
@@ -54,7 +54,7 @@ public class StaffController {
     @PatchMapping("/role/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ResponseEntity<StaffResponse> updateRole( @PathVariable UUID id, @RequestParam StaffRole role) {
-
+        log.info("==== Starting operation : updateUserRole === ");
         return ResponseEntity.ok(
                 staffService.updateStaffRole(id, role)
         );
@@ -62,10 +62,8 @@ public class StaffController {
 
     @PatchMapping("/status/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
-    public ResponseEntity<StaffResponse> updateStatus(
-            @PathVariable UUID id,
-            @RequestParam boolean enabled) {
-
+    public ResponseEntity<StaffResponse> updateStatus( @PathVariable UUID id, @RequestParam boolean enabled) {
+        log.info("==== Starting operation : updateUserStatus=== ");
         return ResponseEntity.ok(
                 staffService.updateStaffStatus(id, enabled)
         );
