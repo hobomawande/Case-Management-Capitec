@@ -62,13 +62,6 @@ CREATE TABLE case_history (
                               created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE case_notes (
-                            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                            case_id UUID NOT NULL REFERENCES case_records(id),
-                            staff_id UUID NOT NULL REFERENCES staff_users(id),
-                            note TEXT NOT NULL,
-                            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
 
 CREATE INDEX idx_appointments_customer
     ON appointments(customer_id);
@@ -81,3 +74,6 @@ CREATE INDEX idx_cases_status
 
 CREATE INDEX idx_case_history_case
     ON case_history(case_id);
+
+INSERT INTO  staff_users (full_name, email, password_hash, role)
+  VALUES ('Admin User', 'admin@test.com','$2a$10$VUTlWZrlcx43vdYq648Wo.xeSc.W1HT58x124bk0q2v.8P28Bt3p2','ADMIN' )
