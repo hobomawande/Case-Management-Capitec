@@ -1,6 +1,6 @@
 package za.co.capitec.Case_management.cases;
 
-import za.co.capitec.Case_management.staff.StaffUser;
+import za.co.capitec.Case_management.Staff.StaffUser;
 
 import jakarta.persistence.*;
         import lombok.Getter;

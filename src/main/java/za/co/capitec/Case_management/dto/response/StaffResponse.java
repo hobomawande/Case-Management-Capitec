@@ -1,6 +1,6 @@
 package za.co.capitec.Case_management.dto.response;
 
-import za.co.capitec.Case_management.staff.StaffRole;
+import za.co.capitec.Case_management.Staff.StaffRole;
 
 import java.util.UUID;
 
