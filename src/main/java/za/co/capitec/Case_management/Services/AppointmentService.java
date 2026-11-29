@@ -58,13 +58,13 @@ public class AppointmentService implements IAppointmentService {
     public AppointmentResponse bookAppointment(AppointmentRequest request) {
 
         StaffUser customer = customerRepository
-                .findById(request.customerId())
+                .findById(request.getCustomerId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Customer not found"));
 
         Branch branch = iBranchRepository
-                .findById(request.branchId())
+                .findById(request.getBranchId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Branch not found"));
@@ -75,16 +75,16 @@ public class AppointmentService implements IAppointmentService {
         }
 
         validateAppointmentTime(
-                request.appointmentDate(),
-                request.startTime()
+                request.getAppointmentDate(),
+                request.getStartTime()
         );
 
         boolean occupied =
                 iAppointmentRepository
                         .existsByBranchIdAndAppointmentDateAndStartTimeAndStatusNot(
                                 branch.getId(),
-                                request.appointmentDate(),
-                                request.startTime(),
+                                request.getAppointmentDate(),
+                                request.getStartTime(),
                                 AppointmentStatus.CANCELLED
                         );
 
@@ -96,11 +96,11 @@ public class AppointmentService implements IAppointmentService {
         appointment.setCustomer(customer);
         appointment.setBranch(branch);
         appointment.setAppointmentDate(
-                request.appointmentDate());
-        appointment.setStartTime(request.startTime());
-        appointment.setServiceName(request.serviceName());
+                request.getAppointmentDate());
+        appointment.setStartTime(request.getStartTime());
+        appointment.setServiceName(request.getServiceName());
         appointment.setStatus(AppointmentStatus.PENDING);
-       appointment.setProvince(request.province());
+       appointment.setProvince(request.getProvince());
         appointment.setAppointmentReference(
                 "APT-" + UUID.randomUUID()
                         .toString().substring(0, 8).toUpperCase()
@@ -118,7 +118,7 @@ public class AppointmentService implements IAppointmentService {
         caseRecord.setCustomer(customer);
         caseRecord.setAppointment(appointment);
         caseRecord.setDescription(
-                request.serviceName()
+                request.getServiceName()
         );
         caseRecord.setPriority(CasePriority.MEDIUM);
         caseRecord.setStatus(CaseStatus.OPEN);

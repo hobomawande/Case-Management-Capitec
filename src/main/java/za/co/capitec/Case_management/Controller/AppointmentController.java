@@ -20,7 +20,6 @@ import java.util.List;
 @RequestMapping("/api/v1/appointments")
 public class AppointmentController {
 
-    @Autowired
     private final AppointmentService appointmentService;
 
     public AppointmentController(AppointmentService appointmentService) {

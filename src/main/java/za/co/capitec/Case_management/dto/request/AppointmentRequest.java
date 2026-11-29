@@ -3,30 +3,34 @@ package za.co.capitec.Case_management.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.UUID;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-public record AppointmentRequest(
+@Getter
+@Setter
+public class AppointmentRequest{
 
         @JsonProperty("customerId")
-        UUID customerId,
+        private UUID customerId;
 
         @JsonProperty("branchId")
-        UUID branchId,
+        private  UUID branchId;
 
         @JsonProperty("province")
-        String province,
+        private String province;
 
         @JsonProperty("appointmentDate")
-        LocalDate appointmentDate,
+        private LocalDate appointmentDate;
 
         @JsonProperty("startTime")
-        LocalTime startTime,
+        private LocalTime startTime;
 
         @JsonProperty("serviceName")
-        String serviceName
+        private String serviceName;
 
-) {}
+}
