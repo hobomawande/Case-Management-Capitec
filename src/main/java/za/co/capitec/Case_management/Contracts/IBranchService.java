@@ -18,13 +18,12 @@ public interface IBranchService {
 
     List<Branch> getActiveBranches();
 
-    List<Branch> getBranchesByCity(String city);
+//    List<Branch> getBranchesByCity(String city);
 
-    List<Branch> getBranchesByProvince(String province);
+//    List<Branch> getBranchesByProvince(String province);
 
     Branch deactivateBranch(UUID id);
 
     Branch activateBranch(UUID id);
 
-    void deleteBranch(UUID id);
 }
