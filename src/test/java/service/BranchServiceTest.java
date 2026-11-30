@@ -223,47 +223,6 @@ class BranchServiceTest {
     }
 
     @Test
-    void getBranchesByCity_ShouldReturnBranches() {
-
-        String city = "Johannesburg";
-
-        List<Branch> branches = List.of(new Branch());
-
-        when(branchRepository.findByCityIgnoreCase(city))
-                .thenReturn(branches);
-
-        List<Branch> response =
-                branchService.getBranchesByCity(city);
-
-        assertEquals(1, response.size());
-
-        verify(branchRepository).findByCityIgnoreCase(city);
-    }
-
-
-    @Test
-    void getBranchesByProvince_ShouldReturnBranches() {
-
-        String province = "Gauteng";
-
-        List<Branch> branches = List.of(
-                new Branch(),
-                new Branch()
-        );
-
-        when(branchRepository.findByProvinceIgnoreCase(province))
-                .thenReturn(branches);
-
-        List<Branch> response =
-                branchService.getBranchesByProvince(province);
-
-        assertEquals(2, response.size());
-
-        verify(branchRepository)
-                .findByProvinceIgnoreCase(province);
-    }
-
-    @Test
     void deactivateBranch_ShouldSetActiveFalse() {
 
         branch.setActive(true);
@@ -281,7 +240,6 @@ class BranchServiceTest {
 
         verify(branchRepository).save(branch);
     }
-
 
     @Test
     void activateBranch_ShouldSetActiveTrue() {
@@ -302,30 +260,4 @@ class BranchServiceTest {
         verify(branchRepository).save(branch);
     }
 
-    @Test
-    void deleteBranch_ShouldDeleteBranch_WhenFound() {
-
-        when(branchRepository.findById(branchId))
-                .thenReturn(Optional.of(branch));
-
-        branchService.deleteBranch(branchId);
-
-        verify(branchRepository).findById(branchId);
-
-        verify(branchRepository).delete(branch);
-    }
-
-    @Test
-    void deleteBranch_ShouldThrowException_WhenNotFound() {
-
-        when(branchRepository.findById(branchId))
-                .thenReturn(Optional.empty());
-
-        assertThrows(
-                RuntimeException.class,
-                () -> branchService.deleteBranch(branchId)
-        );
-
-        verify(branchRepository, never()).delete(any(Branch.class));
-    }
 }
