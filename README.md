@@ -27,53 +27,12 @@ PostgreSQL 15+ (if running without Docker)
 Docker Desktop or Docker Engine
 Git
 IntelliJ IDEA or another Java IDE
-📁 Project Structure
-text
-capitec-booking-system/
-│
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── za/co/capitec/
-│   │   │       └── Case_management/
-│   │   │           ├── Config/
-│   │   │           ├── Controller/
-│   │   │           ├── DTO/
-│   │   │           ├── Entity/
-│   │   │           ├── Repository/
-│   │   │           ├── Services/
-│   │   │           ├── Security/
-│   │   │           └── CaseManagementApplication.java
-│   │   │
-│   │   └── resources/
-│   │       ├── application.properties
-│   │       └── db/
-│   │           └── migration/
-│   │
-│   └── test/
-│
-├── Dockerfile
-├── .dockerignore
-├── .env
-├── .env.example
-├── .gitignore
-├── pom.xml
-└── README.md
 
-⚙️ Environment Configuration
 
-The application uses environment variables to manage sensitive configuration.
-
-Create a .env file in the project root directory.
-
-env
-# ==========================================
 # DATABASE CONFIGURATION
-# ==========================================
-
-DB_URL=jdbc:postgresql://localhost:5432/capitec_booking
-DB_USERNAME=postgres
-DB_PASSWORD=your_database_password
+spring.datasource.url=jdbc:postgresql://localhost:5432/capitec_booking
+spring.datasource.username= your_postgresql_username
+spring.datasource.password= your_postgresql_password
 
 # ==========================================
 # JWT CONFIGURATION
@@ -100,12 +59,6 @@ APP_PORT=8082
 ALLOWED_ORIGINS=http://localhost:4200
 
 
-Important:
-
-Never commit your actual .env file.
-Use .env.example as a template for other developers.
-Configure a compatible environment loader, such as spring-dotenv, or supply environment variables externally.
-Never expose database passwords, JWT secrets or email credentials.
 🗄️ Database Setup
 
 The application uses PostgreSQL as its primary database.
@@ -130,9 +83,17 @@ Example migration naming convention:
 
 text
 V1__create_users_table.sql
-V2__create_staff_table.sql
+V2__create_branches_table.sql
 V3__create_appointments_table.sql
 V4__create_bookings_table.sql
+
+## Default user
+username : admin@test.com
+password : StrongPassword123!
+
+## THIS IS AN ADMIN USER ONCE BOTH FRONTEND AND BACKEND ARE RUNNING LOGIN USING THOSE CREDENTIALS
+## ONLY ROLE = CUSTOMER CAN CREATE APPOINTMENTS
+
 
 
 Flyway automatically executes pending migrations when the application starts.
