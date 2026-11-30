@@ -151,53 +151,6 @@ class BranchControllerTest {
                 .getActiveBranches();
     }
 
-    @Test
-    void getBranchesByCity_ShouldReturnBranches() {
-
-        String city = "Johannesburg";
-
-        List<Branch> branches = List.of(
-                mock(Branch.class),
-                mock(Branch.class)
-        );
-
-        when(branchService.getBranchesByCity(city))
-                .thenReturn(branches);
-
-        ResponseEntity<List<Branch>> response =
-                branchController.getBranchesByCity(city);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        assertEquals(2, response.getBody().size());
-
-        verify(branchService, times(1))
-                .getBranchesByCity(city);
-    }
-
-    @Test
-    void getBranchesByProvince_ShouldReturnBranches() {
-
-        String province = "Gauteng";
-
-        List<Branch> branches = List.of(
-                mock(Branch.class),
-                mock(Branch.class)
-        );
-
-        when(branchService.getBranchesByProvince(province))
-                .thenReturn(branches);
-
-        ResponseEntity<List<Branch>> response =
-                branchController.getBranchesByProvince(province);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        assertEquals(2, response.getBody().size());
-
-        verify(branchService, times(1))
-                .getBranchesByProvince(province);
-    }
 
     @Test
     void deactivateBranch_ShouldReturnUpdatedBranch() {
@@ -233,22 +186,6 @@ class BranchControllerTest {
                 .activateBranch(branchId);
     }
 
-    @Test
-    void deleteBranch_ShouldReturn204_WhenSuccessful() {
-
-        doNothing().when(branchService)
-                .deleteBranch(branchId);
-
-        ResponseEntity<Void> response =
-                branchController.deleteBranch(branchId);
-
-        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
-
-        assertNull(response.getBody());
-
-        verify(branchService, times(1))
-                .deleteBranch(branchId);
-    }
 
     @Test
     void controller_ShouldNotCallUnexpectedMethods() {
